@@ -3,11 +3,11 @@ warning: Error disabling address space randomization: Operation not permitted
 Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
 
 Program received signal SIGSEGV, Segmentation fault.
-0x0000560c9ac0a25a in main () at programs/crash.c:41
+0x00005598a73c425a in main () at programs/crash.c:41
 41		printf("next of 99 = %p\n", (void *)n->next);
-#0  0x0000560c9ac0a25a in main () at programs/crash.c:41
+#0  0x00005598a73c425a in main () at programs/crash.c:41
 $1 = (struct node *) 0x0
 $2 = (struct node **) 0x8
 $3 = 16
-$4 = (struct node *) 0x560cb911e2e0
-=> 0x560c9ac0a25a <main+108>:	mov    0x8(%rax),%rax
+$4 = (struct node *) 0x5598dba812e0
+=> 0x5598a73c425a <main+108>:	mov    0x8(%rax),%rax
