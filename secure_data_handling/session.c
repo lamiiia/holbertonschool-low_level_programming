@@ -5,25 +5,30 @@
 session_t *session_create(const char *id, unsigned int uid, const unsigned char *data, size_t data_len)
 {
 	session_t *s;
+	size_t id_len;
 
 	s = (session_t *)malloc(sizeof(*s));
 	if (!s)
 		return NULL;
 
-	s->id = (char *)id;
-
+	s->id = NULL;
 	s->uid = uid;
+	s->data = NULL;
+	s->data_len = 0;
 
-	if (data_len > 0) {
-		s->data = (unsigned char *)malloc(data_len);
-		if (!s->data) {
+	if (id) {
+		id_len = strlen(id) + 1;
+		s->id = (char *)malloc(id_len);
+		if (!s->id) {
+			session_destroy(s);
 			return NULL;
 		}
-		memcpy(s->data, data, data_len);
-		s->data_len = data_len;
-	} else {
-		s->data = NULL;
-		s->data_len = 0;
+		memcpy(s->id, id, id_len);
+	}
+
+	if (!session_set_data(s, data, data_len)) {
+		session_destroy(s);
+		return NULL;
 	}
 
 	return s;
@@ -43,15 +48,17 @@ int session_set_data(session_t *s, const unsigned char *data, size_t data_len)
 		return 1;
 	}
 
-	tmp = (unsigned char *)realloc(s->data, data_len);
-	s->data = tmp;
-
-	if (!s->data) {
-		s->data_len = 0;
+	if (!data)
 		return 0;
-	}
 
-	memcpy(s->data, data, data_len);
+	/* Build the new buffer first: on failure the session is untouched */
+	tmp = (unsigned char *)malloc(data_len);
+	if (!tmp)
+		return 0;
+
+	memcpy(tmp, data, data_len);
+	free(s->data);
+	s->data = tmp;
 	s->data_len = data_len;
 	return 1;
 }
@@ -62,7 +69,6 @@ void session_destroy(session_t *s)
 		return;
 
 	free(s->id);
-
 	free(s->data);
 	free(s);
 }
